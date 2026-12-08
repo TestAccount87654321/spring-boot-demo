@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    # H2 in-memory: the DB lives as long as the JVM does.
+    # DB_CLOSE_DELAY=-1 keeps it alive between connections.
+    url: jdbc:h2:mem:bookstore;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    # create-drop rebuilds the schema on every start — fine for a
+    # demo; in production this would be a migration tool (Flyway).
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  sql:
+    # Run data.sql after Hibernate creates the schema, so the API
+    # has seed data on startup.
+    init:
+      mode: always
+      continue-on-error: false
+  # Defer datasource init until after JPA has created the tables.
+  jpa:
+    defer-datasource-initialization: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
