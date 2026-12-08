@@ -99,6 +99,40 @@ curl -X POST http://localhost:8080/api/concurrency/books/1/view
 curl http://localhost:8080/api/concurrency/books/1/views
 ```
 
+## Pricing demo endpoints — `/api/pricing`
+
+Abstract class + interface, as a discount engine. `DiscountPolicy` is
+the interface (the contract: code + `apply(unitPrice, quantity)`),
+`AbstractDiscountPolicy` is the abstract class (the Template Method:
+`apply` is final — validate, subtotal, subtract — and each subclass
+only defines `discountAmount`, plus the shared percentage maths).
+Three policies ship as `@Component`s, and `PricingService` injects
+them all as `List<DiscountPolicy>`, so a new discount is one new
+class, never a change to the service.
+
+| Method | Path | What it shows |
+|--------|------|---------------|
+| GET | `/api/pricing/quote?bookId=1&quantity=2&discountCode=STUDENT` | Price a purchase with a discount |
+| GET | `/api/pricing/discounts` | Every discount code, with a description |
+
+Discount codes: `NONE` (full price), `STUDENT` (10% off, any
+quantity), `BULK` (15% off when buying 5 or more). An unknown code
+is a 400, an unknown book is a 404, quantity must be positive.
+
+```bash
+# 2 x Clean Code (42.99) with the student discount: total 77.38
+curl "http://localhost:8080/api/pricing/quote?bookId=1&quantity=2&discountCode=STUDENT"
+
+# 5 x Clean Code with the bulk discount: total 182.71
+curl "http://localhost:8080/api/pricing/quote?bookId=1&quantity=5&discountCode=BULK"
+
+# List the discount codes
+curl http://localhost:8080/api/pricing/discounts
+
+# Unknown code -> 400
+curl "http://localhost:8080/api/pricing/quote?bookId=1&quantity=1&discountCode=VIP"
+```
+
 ## Try it with curl
 
 ```bash
@@ -137,6 +171,9 @@ Three test layers: `BookServiceTest` (Mockito unit test), `BookControllerTest`
 (`@WebMvcTest` + MockMvc), `BookRepositoryTest` (`@DataJpaTest` against H2).
 `StreamDemoServiceTest` covers every Streams pipeline with the seed data,
 so the expected values are the same ones the live `/api/streams` endpoints return.
+`PricingServiceTest` covers the discount policies with hand-computed
+expected values (e.g. 2 × 42.99 with STUDENT = 77.38), so a rounding
+mistake in the abstract class fails the test, not production.
 
 ## Interview concepts this project demonstrates
 
@@ -156,3 +193,4 @@ so the expected values are the same ones the live `/api/streams` endpoints retur
 - **PUT vs PATCH** — PUT is a full replace (documented in `BookService`); a partial update would be a separate PATCH endpoint with its own DTO.
 - **Streams** — `StreamDemoService` is one pipeline per operation over the same data: `filter`/`map`/`sorted`, `groupingBy` + `counting`/`mapping`, `max`/`min`, `sorted` + `skip` + `findFirst` (the "second largest" pattern), `reduce`, `summarizingDouble`, `joining`, `partitioningBy`, `distinct`, `anyMatch`/`allMatch`, `findFirst`, `flatMap`, `limit`. Pipelines are lazy — nothing runs until a terminal operation; short-circuiting terminals (`findFirst`, `anyMatch`, `limit`) can stop early.
 - **Multithreading** — `AsyncConfig` defines a bounded `ThreadPoolTaskExecutor` (never the default `SimpleAsyncTaskExecutor`: unbounded, one thread per task); `AsyncReportService` composes four reads with `CompletableFuture.supplyAsync(..., taskExecutor)` + `allOf`, and shows `@Async` on a method called through the proxy — calling an `@Async` method from inside the same class bypasses the proxy and runs synchronously. `BookViewCounter` is lock-free (`ConcurrentHashMap` + `AtomicLong`, `computeIfAbsent`). `ThreadSafeSingleton` is double-checked locking with `volatile` (and notes the enum and static-holder forms). Parallel streams are demonstrated with an honest caveat: only for large, CPU-bound, splittable work — with 3 books the overhead makes it slower, and blocking I/O on the common ForkJoinPool starves it.
+- **Abstract class & interface** — `DiscountPolicy` is the interface (the contract: `getCode()` + `apply(unitPrice, quantity)`), `AbstractDiscountPolicy` is the abstract class (Template Method: `apply` is final — validate, subtotal, subtract — and each subclass only defines the `discountAmount` hook, plus shared percentage maths). `NoDiscountPolicy` / `StudentDiscountPolicy` / `BulkDiscountPolicy` are the three concrete strategies, each a `@Component`; `PricingService` injects them all as `List<DiscountPolicy>` and picks one by code, so adding a discount is one new class (Open/Closed Principle). The interview answer: an interface is a pure contract (what), an abstract class is shared behaviour plus state (how, partially); a class can implement many interfaces but extend only one abstract class, which is why the type the service depends on is the interface.
