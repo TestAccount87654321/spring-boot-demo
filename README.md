@@ -3,7 +3,7 @@
 A small Bookstore REST API built to refresh the parts of Spring Boot that
 actually come up in Java interviews: layered architecture, DTOs, validation,
 exception handling, pagination, transactions, and the testing pyramid.
-Java 17, Spring Boot 3.3, Maven, Lombok, H2 (in-memory — zero setup).
+Java 21, Spring Boot 3.3, Maven, Lombok, H2 (in-memory — zero setup).
 
 ## Run it
 
