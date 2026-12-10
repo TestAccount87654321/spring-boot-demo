@@ -9,6 +9,7 @@ import com.example.bookstore.pricing.NoDiscountPolicy;
 import com.example.bookstore.pricing.StudentDiscountPolicy;
 import com.example.bookstore.repository.BookRepository;
 import com.example.bookstore.service.PricingService;
+import com.example.bookstore.service.impl.PricingServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,7 +46,7 @@ class PricingServiceTest {
                 new NoDiscountPolicy(),
                 new StudentDiscountPolicy(),
                 new BulkDiscountPolicy());
-        pricingService = new PricingService(bookRepository, policies);
+        pricingService = new PricingServiceImpl(bookRepository, policies);
         cleanCode = Book.builder().id(1L).title("Clean Code").price(new BigDecimal("42.99")).build();
     }
 

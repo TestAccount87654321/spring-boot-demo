@@ -6,6 +6,7 @@ import com.example.bookstore.model.Book;
 import com.example.bookstore.repository.AuthorRepository;
 import com.example.bookstore.repository.BookRepository;
 import com.example.bookstore.service.AsyncReportService;
+import com.example.bookstore.service.impl.AsyncReportServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,7 +43,7 @@ class AsyncReportServiceTest {
     @BeforeEach
     void setUp() {
         // Synchronous executor: supplyAsync runs on the calling thread.
-        asyncReportService = new AsyncReportService(bookRepository, authorRepository, Runnable::run);
+        asyncReportService = new AsyncReportServiceImpl(bookRepository, authorRepository, Runnable::run);
 
         Author martin = Author.builder().id(1L).name("Robert C. Martin").email("uncle.bob@example.com").build();
         Author bloch = Author.builder().id(2L).name("Joshua Bloch").email("joshua.bloch@example.com").build();

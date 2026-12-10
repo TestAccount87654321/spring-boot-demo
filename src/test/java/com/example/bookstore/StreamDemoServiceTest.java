@@ -5,6 +5,7 @@ import com.example.bookstore.model.Author;
 import com.example.bookstore.model.Book;
 import com.example.bookstore.repository.BookRepository;
 import com.example.bookstore.service.StreamDemoService;
+import com.example.bookstore.service.impl.StreamDemoServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,7 +38,7 @@ class StreamDemoServiceTest {
 
     @BeforeEach
     void setUp() {
-        streamDemoService = new StreamDemoService(bookRepository, bookMapper);
+        streamDemoService = new StreamDemoServiceImpl(bookRepository, bookMapper);
 
         Author martin = Author.builder().id(1L).name("Robert C. Martin").email("uncle.bob@example.com").build();
         Author bloch = Author.builder().id(2L).name("Joshua Bloch").email("joshua.bloch@example.com").build();

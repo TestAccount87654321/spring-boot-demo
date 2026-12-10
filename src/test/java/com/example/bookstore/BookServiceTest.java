@@ -10,6 +10,7 @@ import com.example.bookstore.model.Book;
 import com.example.bookstore.repository.AuthorRepository;
 import com.example.bookstore.repository.BookRepository;
 import com.example.bookstore.service.BookService;
+import com.example.bookstore.service.impl.BookServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,7 +52,7 @@ class BookServiceTest {
 
     @BeforeEach
     void setUp() {
-        bookService = new BookService(bookRepository, authorRepository, bookMapper);
+        bookService = new BookServiceImpl(bookRepository, authorRepository, bookMapper);
         author = Author.builder().id(1L).name("Robert C. Martin").email("uncle.bob@example.com").build();
     }
 
